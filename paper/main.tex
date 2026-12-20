@@ -1,0 +1,619 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{enumitem}
+\usepackage{tikz}\usetikzlibrary{positioning}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\crefname{conjecture}{Conjecture}{Conjectures}
+\newtheorem{question}[theorem]{Question}
+\crefname{question}{Question}{Questions}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\Gap}{\textsc{Gap}}
+\newcommand{\out}{\mathrm{out}}
+\DeclareMathOperator{\Newt}{Newt}
+\DeclareMathOperator{\nd}{nd}
+\allowdisplaybreaks[1]
+
+\title[Degree thresholds for the assignment problem]{How much degree does subtraction need?\\
+Thresholds $2n$ and $3n$ for $(\max,+,-)$ circuits\\ computing the assignment problem}
+\author{Sameh Mohamed}
+\address{Ruwad, Paris, France}
+\email{abonur@ruwad.io}
+\date{December 20, 2026}
+
+\begin{document}
+
+\begin{abstract}
+Recent preprints claim polynomial-size $(\max,+,-)$ circuits, equivalently ReLU networks, for the value
+$f_n(w)=\max_\pi\sum_i w_{i\pi(i)}$ of the assignment problem, whereas without subtraction exponential size is
+necessary. These constructions use large numbers. We ask how large the numbers have to be, measuring them by the
+\emph{formal degree} $\Delta$ of the circuit, which bounds every gradient that occurs inside it.
+Our main result is a threshold: every exact $(\max,+,-)$ circuit for $f_n$ on $\R^{n\times n}$ of formal degree
+$\Delta<(3-\varepsilon)n$ has superpolynomial size, for every $\varepsilon=n^{-o(1)}$; for circuits that are only
+required to be exact on $0/1$ inputs the threshold is $2n$, and there it is tight.
+We also show where this method stops: monotone separators, piece counting and every argument that only looks at
+Boolean inputs cannot go beyond degree $3n$ (respectively $65n$). Along the way we prove that the degree needed to
+write a $(\max,+,-)$ circuit as a difference of two $(\max,+)$ circuits grows exponentially in the depth of
+nested negations, and that this is optimal. The conjecture that polynomial size forces superpolynomial degree remains open.
+\end{abstract}
+
+\maketitle
+
+%======================================================================
+\section{Introduction}\label{sec:intro}
+%======================================================================
+
+\subsection{The question}
+For a weight matrix $w\in\R^{n\times n}$ let
+\[
+f_n(w)=\max_{\pi\in S_n}\ \sum_{i=1}^n w_{i\pi(i)}
+\]
+be the value of the assignment problem (maximum-weight perfect matching in $K_{n,n}$). A \emph{$(\max,+,-)$
+circuit} computes a function of $w$ with gates $\max$ (any fan-in), $+$ (fan-in two) and unary negation, without
+constants or scalar multiplications. These circuits are exactly the ReLU networks with integer weights, up to
+polynomial factors.
+
+Without negation, $f_n$ needs $2^{\Omega(n)}$ gates, even when positive scalar multiplications are allowed (Hertrich and
+Stargalla \cite{HS}). With negation the picture changed in November--December 2026: three preprints
+\cite{Barez,BHKLS,KKT} claim polynomial-size $(\max,+,-)$ circuits or ReLU networks for $f_n$. We have not checked
+these constructions, and nothing below depends on them. They share one feature: they manipulate very large numbers.
+The question of this paper is whether this is necessary.
+
+\begin{conjecture}[Bounded coefficients]\label{conj:main}
+Every $(\max,+,-)$ circuit of size $n^{O(1)}$ computing $f_n$ on $\R^{n\times n}$ has superpolynomial formal degree.
+\end{conjecture}
+
+\emph{Formal degree.} Give each input degree $1$; a $\max$ gate has the largest degree of its arguments, a sum has
+the sum of the degrees, and a negation the degree of its argument. Every gate of a circuit of formal degree $\Delta$
+is piecewise linear with integer gradients of $\ell_1$-norm at most $\Delta$ (\cref{lem:grad}). So the formal degree
+is the natural syntactic measure of ``how large the numbers are'': an integer scalar $\lambda$ costs degree
+$|\lambda|$, and a circuit of fan-in two and depth $D$ has degree at most $2^D$. The function $f_n$ itself has degree $n$.
+
+\subsection{Main result}
+We also use the \emph{negative degree} $\eta\le\Delta$: the largest number of negatively signed inputs in a formal
+expansion of the circuit (\cref{sec:model}). Write $\nu(G)$ for the size of a maximum matching of a bipartite graph
+$G\subseteq[n]\times[n]$, and $\one_G$ for its $0/1$ adjacency matrix, so that $f_n(\one_G)=\nu(G)$.
+
+\begin{theorem}[Main theorem]\label{thm:main}
+There are absolute constants $c,c_0>0$ such that the following holds for $n$ large and every
+$\varepsilon\in[n^{-1/65},1]$. Let $C$ be a $(\max,+,-)$ circuit with $W$ wires, formal degree $\Delta$ and negative
+degree $\eta$, and put $g(n,\varepsilon)=\exp\bigl(c\log^2 n/(\log\log n+\log(4/\varepsilon))\bigr)$.
+\begin{enumerate}[label=(\roman*)]
+\item If $C$ computes $f_n$ on all of $\R^{n\times n}$, and $\Delta<(3-2\varepsilon)n$ or $\eta<(1-\varepsilon)n$, then
+$W\ge g(n,\varepsilon)/(c_0n^2)$.
+\item If $C(\one_G)=\nu(G)$ for every bipartite graph $G$, and $\Delta<(2-\varepsilon)n$ or $\eta<(1-\varepsilon)n$,
+then $W\ge g(n,\varepsilon)/(c_0n^2)$.
+\end{enumerate}
+In particular, for every $k$ there is $\delta_k>0$ such that every family of exact circuits of size $n^k$ has
+$\Delta\ge 3n-2n^{1-\delta_k}$, and every family that is exact on $0/1$ inputs has $\Delta\ge2n-n^{1-\delta_k}$.
+\end{theorem}
+
+On $0/1$ inputs the threshold $2n$ is the truth:
+
+\begin{proposition}[Tightness on $0/1$ inputs]\label{prop:tight}
+There are $(\max,+,-)$ circuits of polynomial size with $\Delta\le 2n$ and $\eta\le n$ such that $C(t\,\one_G)=t\,\nu(G)$
+for every bipartite graph $G$ and every $t\ge0$.
+\end{proposition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\draw[->,thick] (0.8,0) -- (12.4,0) node[right] {$\Delta/n$};
+\foreach \x/\l in {1.5/1,3.5/2,5.5/3,7.5/4,11/65} \draw (\x,0.08) -- (\x,-0.08) node[below] {$\l$};
+\draw (8.6,-0.2)--(8.8,0.2); \draw (8.8,-0.2)--(9.0,0.2);
+\node[anchor=west] at (0.8,2.3) {exact on $\R^{n\times n}$};
+\fill[orange!35] (1.5,1.6) rectangle (5.5,2.0); \node at (3.5,1.8) {superpolynomial};
+\fill[gray!20] (5.5,1.6) rectangle (12,2.0); \node at (8.75,1.8) {open (\cref{conj:main})};
+\node[anchor=west] at (0.8,1.2) {exact on $\{0,1\}^{n\times n}$};
+\fill[orange!35] (1.5,0.5) rectangle (3.5,0.9); \node at (2.5,0.7) {superpoly.};
+\fill[cyan!25] (3.5,0.5) rectangle (12,0.9); \node at (7.75,0.7) {polynomial size (\cref{prop:tight})};
+\draw[black,very thick] (5.5,0.15) -- (5.5,2.1); \node[anchor=north] at (5.5,-0.5) {\cref{prop:ES}};
+\draw[black,very thick,dotted] (11,0.15) -- (11,2.1); \node[anchor=north] at (11,-0.5) {\cref{thm:boolbarrier}};
+\end{tikzpicture}
+\caption{What is known about polynomial-size circuits for $f_n$, as a function of the formal degree. Orange: no
+polynomial-size circuit. Blue: polynomial-size circuits exist. Grey: unknown; no polynomial-size exact circuit of
+polynomial degree is known either. Vertical lines: the method of monotone separators cannot pass $3n$ (\cref{prop:ES}),
+and no argument that only uses Boolean inputs can pass $65n$ (\cref{thm:boolbarrier}).}
+\label{fig:line}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners,align=center,minimum height=1.25cm,text width=3.9cm,fill=gray!8},
+  arr/.style={->,thick},node distance=0.45cm]
+\node[box] (a) {$(\max,+,-)$ circuit $C$,\\ exact for $f_n$ on $\R^{n\times n}$\\ $W$ wires, degree $\Delta$};
+\node[box,right=of a] (b) {graded normal form\\ $C^\circ$ (\cref{prop:graded})\\ same size and degree};
+\node[box,right=of b] (c) {positive rail $C'$ (monotone)\\ $C\le C'\le C+\kappa$ on $[0,1]^E$\\ $\kappa=\min(\eta,\lfloor\frac{\Delta-n}{2}\rfloor)$};
+\node[box,below=1cm of c] (d) {threshold $[C'\ge n]$:\\ monotone Boolean circuit\\ of size $O(Wn^2)$};
+\node[box,left=of d] (e) {accepts every perfect\\ matching, rejects $\nu(G)\le\varepsilon n$\\ when $\Delta<(3-2\varepsilon)n$};
+\node[box,left=of e,fill=orange!20] (f) {gap theorem (\cref{thm:gap}):\\ size $\ge g(n,\varepsilon)$,\\ superpolynomial};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\end{tikzpicture}
+\caption{The proof of \cref{thm:main}(i) in six boxes. For circuits exact only on $0/1$ inputs the second box is skipped
+and $\kappa=\min(\eta,\Delta-n)$, which gives the threshold $2n$ instead of $3n$.}
+\label{fig:proof}
+\end{figure}
+
+\subsection{How the proof goes}
+A $(\max,+,-)$ circuit has a \emph{positive rail}: replace every negatively signed occurrence of an input by $0$.
+On $[0,1]$-inputs the positive rail is a monotone function that overestimates $C$ by at most $\eta$ and by at most
+$(\Delta-n)/2$ once the circuit has been put in a \emph{graded} normal form, which exists precisely because $C$ is exact
+on all of $\R^{n\times n}$ and $f_n$ is invariant under adding constants to rows and columns (\cref{prop:graded}).
+Thresholding the rail at $n$ gives a monotone Boolean circuit that accepts every graph with a perfect matching and
+rejects every graph with $\nu(G)<n-\kappa$, where $\kappa=\min(\eta,\lfloor(\Delta-n)/2\rfloor)$. When $\Delta<(3-2\varepsilon)n$,
+this is a monotone separator of ``perfect matching'' from ``$\nu\le\varepsilon n$'', and such separators are large
+(\cref{thm:gap}, a sunflower argument; a stronger bound is due to Rao \cite{Rao}). \Cref{fig:proof} summarises the chain.
+
+\subsection{What is missing}\label{sec:missing}
+\Cref{conj:main} remains open, and we explain why our method cannot settle it.
+\begin{enumerate}[label=(\arabic*)]
+\item \emph{Monotone separators stop at $3n$.} ``Perfect matching'' versus ``$\nu<\sqrt n$'' has monotone circuits of
+size $O(n^{2.5})$, by the Erdős--Szekeres theorem (\cref{prop:ES}). So the reduction above gives nothing beyond
+$\Delta\approx3n-2\sqrt n$; with Rao's theorem it is sharp up to a factor $\log n$ in the error term (\cref{thm:rao}).
+\item \emph{Boolean inputs are not enough.} Graded circuits of polynomial size and degree $\le65n$ compute $\nu$
+correctly on all $0/1$ matrices (\cref{thm:boolbarrier}). Any proof of \cref{conj:main} must therefore use
+non-Boolean inputs in an essential way. Whether the constant $65$ can be lowered to $3$ is open (\cref{sec:open}, problem 2).
+\item \emph{Piece counting does not see the degree.} Circuits of linear size and degree can have exponentially many
+linear pieces on a line, while $f_n$ has at most $n!$ (\cref{prop:pieces}). Depth of nested negation, not degree,
+controls the number of pieces, and converting a circuit into a difference of two monotone circuits costs a degree
+exponential in that depth, unavoidably (\cref{thm:diff,prop:diffopt}).
+\item \emph{Other coefficient models.} Bounding the Lipschitz constants of the gates, instead of the formal degree, or
+bounding only the scalars by a polynomial, is not covered by any of our results.
+\end{enumerate}
+
+\subsection{Further results}
+Two contrasts show that degree is the right parameter.
+\begin{itemize}
+\item \emph{Spanning trees are easy with small numbers.} The maximum spanning tree of $K_n$ has a $(\max,+,-)$ circuit
+of size $O(n^3\log n)$ and depth $O(\log^2 n)$ all of whose gates have gradients in $\{0,1,2\}^E$
+(\cref{thm:trees}). So the analogue of \cref{conj:main} is false for spanning trees, although they too need exponential
+size without subtraction \cite{A1}.
+\item \emph{Depth.} Every fan-in-two $(\max,+,-)$ circuit for $f_n$, with or without scalars, has depth $\Omega(\log^2n)$
+(\cref{thm:depth}); and $(\max,\min,+)$ circuits, which have $\eta=0$, need size $2^{n^{1/3-o(1)}}$ (\cref{thm:maxmin}).
+\end{itemize}
+
+\subsection{What is new, and what is not}
+The monotone lower bound for matchings with a gap (\cref{thm:gap}) is not new: it is dominated by Rao \cite{Rao}; we
+include our elementary proof in \cref{app:gap} so that \cref{thm:main} does not depend on a preprint. The new content is
+its use: the reduction from formal degree to gap matching, the graded normal form, and the thresholds $2n$ and $3n$.
+The circuits in \cref{prop:diffopt} adapt the ``folded tent'' constructions of Telgarsky \cite{Tel} and Montúfar et
+al.\ \cite{MPCB}; what is new is the notion of negation depth and the lower bound on the degree. The circuit of
+\cref{thm:trees} is a parallel version of a construction of Jukna and Seiwert \cite{JS20}. The proofs are checked
+on small cases by computer (\cref{app:checks}).
+
+\subsection*{Organisation}
+\Cref{sec:model} defines the measures and the rails. \Cref{sec:proof} proves \cref{thm:main}. \Cref{sec:barriers}
+explains where the method stops. \Cref{sec:negdepth} treats negation depth. \Cref{sec:contrast} contains the
+contrasts. \Cref{sec:open} lists open problems. The proof of the gap theorem and the computer checks are in the appendices.
+
+%======================================================================
+\section{The model and three formal measures}\label{sec:model}
+%======================================================================
+
+Fix a finite set $E$ of $N$ variables ($E=[n]\times[n]$ for $f_n$). A \emph{$(\max,+,-)$ circuit} is a directed acyclic
+graph whose sources are input gates $w_e$, $e\in E$, and whose other gates are $\max$ (fan-in $\ge1$), $+$ (fan-in two)
+and $-$ (unary negation). Its \emph{size} $s$ is the number of gates and $W$ is the number of wires. A \emph{$(\max,+)$
+circuit} has no negation but may use the constant $0$. For each gate $g$ define recursively
+\begin{itemize}
+\item the \emph{formal degree} $\deg g$: $\deg w_e=1$, $\deg\max(a_i)=\max_i\deg a_i$, $\deg(a+b)=\deg a+\deg b$, $\deg(-a)=\deg a$;
+\item the \emph{positive and negative degrees} $(\pi(g),\eta(g))$: $(1,0)$ at an input, $(\eta(a),\pi(a))$ for $-a$,
+coordinatewise sums for $a+b$ and coordinatewise maxima for $\max$.
+\end{itemize}
+Clearly $\pi(g),\eta(g)\le\deg g$. We write $\Delta$ and $\eta$ for the values at the output.
+
+\begin{lemma}\label{lem:grad}
+Every gate $g$ is a continuous piecewise linear function whose gradients (where defined) lie in $\Z^E$ and have
+$\ell_1$-norm at most $\deg g$.
+\end{lemma}
+\begin{proof}
+Induction on the gates; a $\max$ selects the gradient of one argument, a sum adds, a negation changes signs.
+\end{proof}
+
+\subsection{Rails}
+Introduce variables $x,z\in\R^E$, where $x_e$ plays $w_e$ and $z_e$ plays $-w_e$, and define two functions $g^+,g^-$
+of $(x,z)$ for every gate: $(x_e,z_e)$ at an input; $(\max_i a_i^+,\min_i a_i^-)$ for $\max(a_i)$; $(a^++b^+,a^-+b^-)$
+for $a+b$; $(a^-,a^+)$ for $-a$. Then
+\begin{enumerate}[label=(F\arabic*)]
+\item $g^+$ and $g^-$ are non-decreasing in all $2N$ variables, and are computed by $(\max,\min,+)$ circuits;
+\item $g^+(w,-w)=g(w)$ and $g^-(w,-w)=-g(w)$.
+\end{enumerate}
+The \emph{positive rail} of a circuit $C$ is $C'(x)=\out^+(x,0)$: every negatively signed occurrence of an input is
+replaced by $0$.
+
+\begin{lemma}[Sandwich]\label{lem:sandwich}
+For every gate $g$ and every $x\in[0,1]^E$:
+\begin{enumerate}[label=(\alph*)]
+\item $g^+(x,0)\ge g(x)$ and $g^-(x,0)\ge-g(x)$;
+\item $g(x)\ge g^+(x,0)-\eta(g)$ and $-g(x)\ge g^-(x,0)-\pi(g)$;
+\item $g(x)\ge 2g^+(x,0)-\deg g$ and $-g(x)\ge 2g^-(x,0)-\deg g$;
+\item if $x\in\{0,1\}^E$ then $g^\pm(x,0)$ are integers with $0\le g^+(x,0)\le\pi(g)$ and $0\le g^-(x,0)\le\eta(g)$.
+\end{enumerate}
+In particular $C\le C'\le\min\bigl(C+\eta,(C+\Delta)/2\bigr)$ on $[0,1]^E$.
+\end{lemma}
+\begin{proof}
+(a) follows from (F1), (F2) and $0\ge-x$. (d) is immediate. For (b), induct on the gates. Input:
+$g^+(x,0)=x_e=g(x)$ and $\eta=0$; $g^-(x,0)=0$ and $-x_e\ge-1=0-\pi(g)$. Sums add. Negation $g=-a$:
+$g(x)=-a(x)\ge a^-(x,0)-\pi(a)=g^+(x,0)-\eta(g)$, and symmetrically. Maximum $g=\max_i a_i$: if $a_j^+(x,0)=g^+(x,0)$ then
+$g(x)\ge a_j(x)\ge a_j^+(x,0)-\eta(a_j)\ge g^+(x,0)-\eta(g)$; and $-g(x)=\min_i(-a_i(x))\ge\min_i a_i^-(x,0)-\max_i\pi(a_i)
+=g^-(x,0)-\pi(g)$. (c) is the same induction, using $x_e\ge2x_e-1$ and $-x_e\ge-1$ at the inputs.
+\end{proof}
+
+%======================================================================
+\section{Proof of the main theorem}\label{sec:proof}
+%======================================================================
+
+\subsection{From a circuit to a monotone separator}
+For $0\le\kappa<n$ say that a Boolean function $h$ on bipartite graphs $G\subseteq[n]\times[n]$ \emph{separates
+with slack $\kappa$} if $h(G)=1$ whenever $G$ has a perfect matching and $h(G)=0$ whenever $\nu(G)<n-\kappa$.
+
+\begin{proposition}[Monotone reduction, $0/1$ inputs]\label{prop:red01}
+Let $C$ be a $(\max,+,-)$ circuit with $W$ wires such that $C(\one_G)=\nu(G)$ for all $G$, and let
+$\kappa=\min(\eta,\Delta-n)$. Then $h(G)=[C'(\one_G)\ge n]$ separates with slack $\kappa$, and it is computed by a
+monotone Boolean circuit (fan-in two) with at most $c_0Wn^2$ gates.
+\end{proposition}
+\begin{proof}
+$h$ is monotone by (F1). If $G$ has a perfect matching, $C'(\one_G)\ge C(\one_G)=n$. If $C'(\one_G)\ge n$, the sandwich
+lemma gives $\nu(G)\ge n-\eta$ and $\nu(G)\ge 2n-\Delta$. To compute $h$, note that on $\{0,1\}^E$ every rail value is an
+integer in $[0,n]$ after truncation at $n$; for each gate and each $t\in\{1,\dots,n\}$ create the bit
+$T_{g^\pm,t}=[g^\pm(x,0)\ge t]$. A $\max$ becomes an OR, a $\min$ an AND, and
+$T_{a+b,t}=\bigvee_{i=0}^t(T_{a,i}\wedge T_{b,t-i})$, which only uses thresholds $\le t$. This costs $O(n^2)$ gates per wire.
+\end{proof}
+
+For exact circuits on $\R^{n\times n}$ we gain a factor $2$ from the following normal form. For $a,b\in\R^n$ write
+$(a\oplus b)_{ij}=a_i+b_j$; then $f_n(w+a\oplus b)=f_n(w)+\sum_ia_i+\sum_jb_j$.
+
+\begin{lemma}[Localisation]\label{lem:local}
+Let $C$ be a circuit and $c\in\R^E$. Let $C_c$ be obtained by deleting, at every gate $g=\max(a_i)$, the arguments with
+$a_i(c)<g(c)$, and let $g_c$ be the function of $g$ in $C_c$. For every $y$ there is $\varepsilon_0>0$ such that
+$g(c+\varepsilon y)=g(c)+\varepsilon g_c(y)$ for all gates and all $0\le\varepsilon\le\varepsilon_0$.
+\end{lemma}
+\begin{proof}
+Induction on the gates. At a $\max$ gate, the strict inequalities $a_i(c)<g(c)$ persist for small $\varepsilon$ because both
+sides are affine in $\varepsilon$; the remaining arguments all equal $g(c)+\varepsilon a_{i,c}(y)$.
+\end{proof}
+
+\begin{proposition}[Graded normal form]\label{prop:graded}
+Let $C$ compute $f_n$ on all of $\R^{n\times n}$. Then there is a circuit $C^\circ$ computing $f_n$ on $\R^{n\times n}$, with
+no more gates or wires, and degrees, $\pi$, $\eta$ and depth not larger than those of $C$, in which every gate $g$ has
+a \emph{bidegree} $m_g=(r_g,s_g)\in\Z^n\times\Z^n$ such that
+\begin{itemize}
+\item $m_{w_{ij}}=(e_i,e_j)$, $m_{-a}=-m_a$, $m_{a+b}=m_a+m_b$, and all arguments of a $\max$ gate have the same bidegree;
+\item $g(w+a\oplus b)=g(w)+\langle r_g,a\rangle+\langle s_g,b\rangle$ for all $w,a,b$;
+\item the output has bidegree $(\one;\one)$, and $\tau_g:=\sum_i(r_g)_i$ satisfies $|\tau_g|\le\deg g$.
+\end{itemize}
+\end{proposition}
+\begin{proof}
+Choose $a,b\in\R^n$ with $a_1,\dots,a_n,b_1,\dots,b_n$ linearly independent over $\mathbb Q$, put $c=a\oplus b$ and
+$C^\circ=C_c$. Every permutation is optimal at $c$, so $f_n(c+\varepsilon y)=f_n(c)+\varepsilon f_n(y)$ and, by
+\cref{lem:local}, $C^\circ$ computes $f_n$. Expand each gate of $C^\circ$ formally into a set of integer vectors
+$\mathcal F(g)$ (union at $\max$, sums at $+$, negation at $-$); every $v\in\mathcal F(g)$ satisfies $\langle v,c\rangle=g(c)$.
+If $\rho(v)\in\Z^{2n}$ denotes the row and column sums of $v$, then $\langle v,c\rangle=\langle\rho(v),(a,b)\rangle$, so
+by $\mathbb Q$-independence all $v\in\mathcal F(g)$ have the same $\rho(v)=:m_g$. The other properties follow by
+induction on the gates.
+\end{proof}
+
+\begin{lemma}[Graded sandwich]\label{lem:gsandwich}
+In a graded circuit, for $x\in[0,1]^E$: $g(x)\ge g^+(x,0)-(\deg g-\tau_g)/2$ and $-g(x)\ge g^-(x,0)-(\deg g+\tau_g)/2$.
+\end{lemma}
+\begin{proof}
+Induction. At an input $\tau=\deg=1$. Sums add, negation swaps the two inequalities and changes the sign of $\tau$, and
+at a $\max$ gate all arguments have the same $\tau$ and degree at most $\deg g$.
+\end{proof}
+
+\begin{proposition}[Monotone reduction, exact circuits]\label{prop:redR}
+If $C$ computes $f_n$ on $\R^{n\times n}$, the conclusion of \cref{prop:red01} holds with
+$\kappa=\min(\eta,\lfloor(\Delta-n)/2\rfloor)$.
+\end{proposition}
+\begin{proof}
+Replace $C$ by $C^\circ$; its output has $\tau=n$. The graded sandwich at the output gives $f_n(x)\ge C^{\circ\prime}(x)-(\Delta-n)/2$
+on $[0,1]^E$, and the rest of the proof of \cref{prop:red01} is unchanged.
+\end{proof}
+
+\subsection{Matchings with a gap}
+\begin{theorem}[Gap matching]\label{thm:gap}
+There is $c>0$ such that, for $n$ large and $\varepsilon\in[n^{-1/65},1]$, every monotone Boolean circuit that accepts all
+bipartite graphs on $n+n$ vertices with a perfect matching and rejects all those with $\nu(G)\le\varepsilon n$ has at
+least $g(n,\varepsilon)=\exp\bigl(c\log^2n/(\log\log n+\log(4/\varepsilon))\bigr)$ gates.
+\end{theorem}
+The proof, by the approximation method with sunflowers on vertex sets and complements of bicliques as negative
+test inputs, is in \cref{app:gap}. Rao \cite{Rao} proves the stronger bound $\exp(\Omega(q/\sqrt k))$ for ``matching
+of size $k$'' versus ``no matching of size $q$''.
+
+\begin{proof}[Proof of \cref{thm:main}]
+(ii) If $\eta<(1-\varepsilon)n$ or $\Delta<(2-\varepsilon)n$ then $\kappa<(1-\varepsilon)n$, so a graph with
+$\nu(G)\le\varepsilon n$ has $\nu(G)<n-\kappa$. By \cref{prop:red01} we obtain a monotone circuit of size $c_0Wn^2$
+that separates perfect matchings from $\nu\le\varepsilon n$; the constants $0,1$ it may contain are removed by
+propagation. Apply \cref{thm:gap}. (i) is identical with \cref{prop:redR}: $\Delta<(3-2\varepsilon)n$ gives
+$(\Delta-n)/2<(1-\varepsilon)n$. For the last claim, $g(n,\varepsilon)/(c_0n^2)>n^k$ as soon as
+$\log(4/\varepsilon)\le c\log n/(k+3)-\log\log n$, which allows $\varepsilon=n^{-\delta_k}$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{prop:tight}]
+Let $u=\max_ew_e$ and use the literals $w_e$ (degree $1$) and $u-w_e$ (degree $2$, one negative leaf). For each
+$k\le n$ take a polynomial-size Boolean circuit for $[\nu(G)\ge k]$ in negation normal form and read it with
+AND$\mapsto\min$, OR$\mapsto\max$, $x_e\mapsto w_e$, $\neg x_e\mapsto u-w_e$, where $\min(a,b)=-\max(-a,-b)$. On
+$t\cdot\{0,1\}^E$ the result $\theta_k$ equals $t[\nu(G)\ge k]$. Output $\sum_k\theta_k$: degree $\le2n$ and $\eta\le n$.
+\end{proof}
+
+\begin{remark}
+The circuit of \cref{prop:tight} uses the global scale $u=\max_ew_e$, which has no bidegree; this is why exactness on
+$\R^{n\times n}$ (through \cref{prop:graded}) moves the threshold from $2n$ to $3n$.
+\end{remark}
+
+%======================================================================
+\section{Where the method stops}\label{sec:barriers}
+%======================================================================
+
+\begin{proposition}[Erdős--Szekeres separators]\label{prop:ES}
+For $k=\lceil\sqrt n\rceil$ there is a monotone Boolean circuit of size $O(n^2k)$ that accepts every bipartite graph with
+a perfect matching and rejects every graph with $\nu(G)<k$. Consequently \cref{prop:red01,prop:redR} cannot give any
+lower bound once $\eta\ge n-\sqrt n$ and $\Delta\ge2n-\sqrt n$ (on $0/1$ inputs), respectively $\Delta\ge3n-2\sqrt n$ (exact).
+\end{proposition}
+\begin{proof}
+Call a matching $\{(i_1,j_1),\dots,(i_k,j_k)\}$ increasing if $i_1<\dots<i_k$ and $j_1<\dots<j_k$. The bits
+``$G$ has an increasing matching of size $s$ ending at $(i,j)$'' and their prefix ORs satisfy a monotone dynamic
+programme of size $O(n^2k)$; the same holds for decreasing matchings. Output the OR of ``increasing of size $k$'' and
+``decreasing of size $k$''. A perfect matching is a permutation, which has a monotone subsequence of length
+$\lceil\sqrt n\rceil$ (Erdős--Szekeres).
+\end{proof}
+
+Between $\varepsilon=n^{-o(1)}$ (hard by \cref{thm:gap}) and $\varepsilon=n^{-1/2}$ (easy) Rao's theorem settles the matter
+up to a logarithm:
+
+\begin{theorem}[Conditional on \cite{Rao}]\label{thm:rao}
+Assume the statement of \cite[Theorem~1]{Rao}. Then for $1\le q<n$, an exact circuit with $\Delta<3n-2q$ or $\eta<n-q$
+(respectively a circuit exact on $0/1$ inputs with $\Delta<2n-q$) has $W\ge\exp(\Omega(q/\sqrt n))/(c_0n^2)$. In
+particular the size is $\exp(\Omega(\sqrt n))$ for $\Delta<2n$ (exact) and superpolynomial up to
+$\Delta=3n-\omega(\sqrt n\log n)$.
+\end{theorem}
+
+The second barrier concerns every argument that uses only Boolean inputs. Call a circuit \emph{graded} if it has the
+properties of \cref{prop:graded}.
+
+\begin{theorem}[Boolean barrier]\label{thm:boolbarrier}
+There are graded circuits of polynomial size, formal degree at most $65n$ and output bidegree $(\one;\one)$ that compute
+$\nu(G)$ on every $G\subseteq[n]\times[n]$. (They are not exact on $\R^{n\times n}$.)
+\end{theorem}
+\begin{proof}
+Put $w'_{ij}=w_{ij}-w_{i1}-w_{1j}+w_{11}$ (bidegree $0$, degree $4$). By covariance $\nu(G)=\sum_ix_{ii}+R(w')$ with
+$R(w')=f_n(w')-\sum_iw'_{ii}\in[0,n]$. A unit without constants: $s=\max_e|w'_e|$, $h=\max_e\min(|w'_e|,s-|w'_e|)$, $t=s-h$;
+on $\{0,1\}^E$ one has $w'\in t\cdot\{-2,\dots,2\}$ and $R\in t\Z$. The literals $t[w'_e\ge vt]$ and their complements, and
+a negation-normal-form Boolean circuit for the thresholds of the maximum-weight matching with weights in $\{-2,\dots,2\}$
+(which is in P), give gates $T_k=t[R\ge kt]$ of degree $\le64$, all of whose $\max$ gates compare gates of bidegree $0$.
+Output $\sum_iw_{ii}+\sum_kT_k$.
+\end{proof}
+
+Since every exact circuit becomes a graded circuit exact on $\{0,1\}^E$ (\cref{prop:graded}), an argument that only uses
+this information cannot prove a superlinear degree bound. The following structure shows that graded circuits are
+nevertheless rigid.
+
+\begin{proposition}[Translation rigidity]\label{prop:rigid}
+In a graded circuit, $g(\one_{G\cup\text{row }i})=g(\one_G)+(r_g)_i$ whenever row $i$ of $G$ is empty, and similarly for
+columns. Consequently, if the output is a sum of gates with values in $\{0,1\}$ on $\{0,1\}^E$, then
+$\Delta\ge n+4\lfloor n/2\rfloor$.
+\end{proposition}
+\begin{proof}
+The first claim is covariance with $a=e_i$, $b=0$. A $\{0,1\}$-valued gate therefore has bidegree $0$ or $(e_i,e_j)$;
+a non-zero gate of bidegree $0$ has formal degree $\ge4$, since its formal expansions are non-zero integer matrices with
+zero row and column sums. Exactly $n$ summands have edge type, along a permutation $\sigma$. On $G=A\times B$ with
+$|A|=\lfloor n/2\rfloor$ rows and $B$ the columns outside $\sigma(A)$, every edge-type summand vanishes, so the
+$\lfloor n/2\rfloor$ units of $\nu(G)$ come from summands of degree $\ge4$.
+\end{proof}
+
+%======================================================================
+\section{Negation depth}\label{sec:negdepth}
+%======================================================================
+
+The \emph{negation depth} is $\nd(w_e)=0$, $\nd(\max a_i)=\max\nd(a_i)$, $\nd(a+b)=\max(\nd a,\nd b)$,
+$\nd(-a)=\nd(a)+1$. Circuits with reciprocal inputs $\pm w_e$ \cite{JSS} have $\nd=1$.
+
+\begin{theorem}[Difference form]\label{thm:diff}
+A $(\max,+,-)$ circuit with $s$ gates, $W$ wires, formal degree $\Delta$ and negation depth $d$ computes $A-B$, where
+$A,B$ are computed by $(\max,+)$ circuits of total size at most $4(W+1)(s+1)(\lceil\log_2\Delta\rceil+2)+N+1$ and
+formal degree at most $\Delta\bigl((s+1)\Delta\bigr)^d$.
+\end{theorem}
+\begin{proof}
+Induct on the level $\ell=0,\dots,d$. The \emph{atoms} of level $\ell$ are the gates $t$ with $\nd(t)<\ell$ and the
+negation gates with $\nd(t)\le\ell$; each has a pair $t=P_t-Q_t$ from the previous level (for $t=-h$ take $(B_h,A_h)$).
+A gate $v$ of level $\ell$ that is not a negation is built from atoms by $\max$ and $+$; assign to it $K_v\in\N^m$ and
+$R_v$ with $v=R_v-\sum_tK_{v,t}Q_t$: an atom gets $(P_t,e_t)$, sums add, and at $v=\max_iu_i$ put $K_v=\max_iK_{u_i}$
+coordinatewise and $R_v=\max_i\bigl(R_{u_i}+\sum_t(K_{v,t}-K_{u_i,t})Q_t\bigr)$. All coefficients are non-negative, so
+$R_v$ is $(\max,+)$. Counting degrees with atoms of degree one gives $K_{v,t}\le\Delta$, $|K_v|\le s\Delta$, and
+$\deg R_v\le(\Delta+s\Delta)D_{\ell-1}$, whence $D_\ell=(s+1)\Delta D_{\ell-1}$. Multiples $kQ_t$ cost $O(\log\Delta)$
+additions by doubling.
+\end{proof}
+
+The naive gate-by-gate conversion $\max(A_1-B_1,A_2-B_2)=\max(A_1+B_2,A_2+B_1)-(B_1+B_2)$ is exponential in the depth;
+\cref{thm:diff} is exponential only in the negation depth, and this cannot be improved:
+
+\begin{proposition}[Optimality]\label{prop:diffopt}
+(a) For every $k$ there is a circuit $H_k$ on $k+1$ variables with $5k$ gates, degree $k+1$ and negation depth $k$ such
+that every writing $H_k=A-B$ with $(\max,+)$ circuits $A,B$ has $\deg A\ge2^k$ and $\deg B\ge2^k-1$.
+(b) For all $k,m$ there is a circuit of size $O(mk)$, degree $k+1$ and negation depth $3k$ for which every such writing
+has $\deg A+\deg B\ge(2m)^k-1$.
+\end{proposition}
+\begin{proof}
+(a) $h_0=w_1$, $h_i=|h_{i-1}-w_{i+1}|=\max(h_{i-1}-w_{i+1},w_{i+1}-h_{i-1})$. On the line $w_1=t$, $w_{i+1}=2^{k-i}$, the function
+$\varphi(t)=h_k$ is a zigzag on $[0,2^k]$ with $2^k$ pieces of slopes $-1,+1,\dots,+1$. Along the line, $A$ and $B$ are convex
+with integer slopes in $[0,\deg A]$ and $[0,\deg B]$ (exponents are non-negative). At each of the $2^{k-1}$ valleys the slope
+of $A$ jumps by at least $2$, at each of the $2^{k-1}-1$ peaks that of $B$ does, and $B'\ge1$ initially.
+(b) Level $i$ is $z\mapsto\min_{j\le m}|z-c_{i,j}|$ with fresh variables, and on a suitable line every level multiplies the
+number of pieces by $2m$; a convex function with integer slopes in $[0,D]$ has at most $D$ breakpoints.
+\end{proof}
+
+\begin{proposition}[Piece counting is blind to degree]\label{prop:pieces}
+The circuits $H_k$ have degree $k+1$, linear size and $2^k$ pieces on a line, while $t\mapsto f_n(u+tv)$ has at most $n!$
+pieces for all $u,v$. Hence no bound of the form ``size $s$ and degree $\Delta$ imply at most $F(s,\Delta)$ pieces on every
+line (or $2$-plane)'' with $F$ polynomial exists, and piece counting cannot prove degree lower bounds for $f_n$.
+\end{proposition}
+
+\begin{remark}[Consequences]
+For $f_n$, \cref{thm:diff} gives $B_n+\Newt B=\Newt A$, a subtrahend in the sense of \cite{E} with integer vertices of norm
+at most $\Delta((s+1)\Delta)^d$. Combined with depth reduction for semiring circuits \cite{VSBR}, a refutation of
+\cref{conj:main} by circuits of polynomial degree and constant negation depth would put the value of the assignment
+problem with binary-encoded weights in non-uniform NC, a question open since Mulmuley, Vazirani and Vazirani \cite{MVV}.
+We have not checked the semiring version of \cite{VSBR} at the source.
+\end{remark}
+
+%======================================================================
+\section{Contrasts: spanning trees, depth, and $(\max,\min,+)$}\label{sec:contrast}
+%======================================================================
+
+\begin{theorem}[Spanning trees with small gradients]\label{thm:trees}
+Let $T(w)$ be the maximum weight of a spanning tree of $K_n$ and $b(u,v)$ the bottleneck value (the largest, over
+$u$--$v$ paths, of the smallest weight on the path). For every ordering $v_1,\dots,v_n$ of the vertices
+\[
+T(w)=\sum_{k=2}^n\max_{j<k}b(v_k,v_j).
+\]
+Computing $b$ by $\lceil\log_2(n-1)\rceil$ squarings with $\min(a,b)=a+b-\max(a,b)$ gives a $(\max,+,-)$ circuit without
+constants or scalars, of size $O(n^3\log n)$ and depth $O(\log^2 n)$ in fan-in two, all of whose gradients lie in $\{0,1,2\}^E$.
+\end{theorem}
+\begin{proof}
+For a threshold $t$, ``$b\ge t$'' is the equivalence relation of connected components of $G_t=\{e:w_e\ge t\}$, so the number of
+$k$ with $\max_{j<k}b(v_k,v_j)\ge t$ is $n-c(G_t)$. For $w\ge0$ integrate in $t$ (the greedy algorithm); both sides increase by
+$(n-1)c$ when $c$ is added to all weights. At a generic point the $n-1$ terms select distinct edges forming a forest.
+\end{proof}
+
+\begin{theorem}[Depth]\label{thm:depth}
+Every fan-in-two $(\max,+,-)$ circuit computing $f_n$ on $\R^{n\times n}$, possibly with positive scalar gates, has depth at
+least $\frac12\log_2\sigma(B_n)-\frac12=\Omega(\log^2n)$, where $\sigma(B_n)\ge2^{\Omega(\log^2n)}$ is the shadow complexity
+of the Birkhoff polytope \cite{HY}.
+\end{theorem}
+\begin{proof}
+Along a line, the number of linear pieces satisfies $N(a\pm b)\le N(a)+N(b)-1$ and $N(\max(a,b))\le2(N(a)+N(b)-1)$, so a gate
+of depth $D$ has at most $(4^D+2)/3$ pieces; restricted to a $2$-plane the number of pieces of $f_{B_n}$ is the number of
+vertices of a projection of $B_n$, which can be $\sigma(B_n)$.
+\end{proof}
+
+\begin{theorem}[$(\max,\min,+)$ circuits]\label{thm:maxmin}
+Every $(\max,\min,+)$ circuit of size $s$ that agrees with $f_n$ on $\{0,1\}^{n\times n}$ has $s\ge M(n)/O(n^2)$, where
+$M(n)\ge2^{n^{1/3-o(1)}}$ \cite{CGRSS} is the monotone complexity of bipartite perfect matching.
+\end{theorem}
+\begin{proof}
+This is the case $\eta=0$ of \cref{prop:red01}.
+\end{proof}
+This is known in essence: Jukna, Seiwert and Sergeev \cite[Prop.~2]{JSS} prove $n^{\Omega(\log n)}$ for $(\min,+,\max)$
+circuits computing the tropical permanent; only the version for circuits exact on $0/1$ inputs is new here.
+
+%======================================================================
+\section{Open problems}\label{sec:open}
+%======================================================================
+
+\begin{enumerate}[label=\arabic*.]
+\item \Cref{conj:main}. Even the following is open: is there an exact polynomial-size $(\max,+,-)$ circuit for $f_n$ of
+\emph{any} polynomial formal degree? Is $\Delta\ge(3+\delta)n$ forced?
+\item\label{q:alpha} \emph{The Boolean graded constant.} Let $\alpha^*$ be the infimum of $\alpha$ such that graded
+polynomial-size circuits of degree $\alpha n$ compute $\nu$ on $\{0,1\}^{n\times n}$. We know $\alpha^*\le65$
+(\cref{thm:boolbarrier}) and $\alpha^*\ge3$ for sums of $\{0,1\}$-valued gates (\cref{prop:rigid}). Any lower bound
+$\alpha^*>3$ would improve \cref{thm:main}.
+\item \emph{Grids.} Does the graded relaxation on $\{0,\dots,m\}^{n\times n}$ have circuits of degree $O(n\operatorname{poly}(m))$?
+If so for all $m=n^{O(1)}$, a proof of \cref{conj:main} must use inputs of superpolynomial precision.
+\item \emph{Lipschitz model.} Is a circuit of polynomial size whose gates are all $n$-Lipschitz and which equals $\nu$ on
+$\{0,1\}^{n\times n}$ necessarily of superpolynomial size?
+\item \emph{Deep negations.} By \cref{prop:diffopt}, reducing to bounded negation depth costs exponential degree in general;
+is there a reduction that uses the fact that the circuit computes $f_n$?
+\end{enumerate}
+
+\appendix
+
+%======================================================================
+\section{Proof of the gap theorem}\label{app:gap}
+%======================================================================
+
+Let $q=\varepsilon/4$, and integers $r\ge1$, $l\ge2$ with $r+1\le n$; put $L=l(r+1)^r$ and $m=r!\,(2r)!\,(L-1)^{2r}$.
+
+\emph{Test inputs.} Positive tests: the $n!$ perfect matchings, uniformly; a fixed matching with $j$ edges lies in a fraction
+$(n-j)!/n!$ of them. Negative tests: for $S\subseteq U$, $T\subseteq V$ the graph $N(S,T)=(U\times V)\setminus(S\times T)$,
+which has $\nu\le2n-|S|-|T|$ (its edges are covered by $(U\setminus S)\cup(V\setminus T)$). Let $\mu$ put every vertex into
+$S$ or $T$ independently with probability $1-q$. By Hoeffding, $\mu(|S|+|T|<2n-\varepsilon n)\le\exp(-\varepsilon^2n/4)$.
+A \emph{term} is a matching $E$ with $|E|\le r$; it accepts $G$ if $E\subseteq G$, and $\mu(E\text{ accepts }N(S,T))\ge q^r$.
+An \emph{approximator} is an OR of at most $m$ terms.
+
+\begin{lemma}[Plucking]\label{lem:pluck}
+Every family of more than $m$ distinct terms contains $E_1,\dots,E_l$ and a term $Z\subseteq E_i$ for all $i$ with
+$\mu(Z\text{ accepted and no }E_i\text{ accepted})\le(1-q^r)^l$.
+\end{lemma}
+\begin{proof}
+A vertex set carries at most $r!$ perfect matchings, so the terms have more than $(2r)!(L-1)^{2r}$ distinct vertex sets of
+size $\le2r$, and the Erdős--Rado sunflower lemma gives $L$ of them, $X_1,\dots,X_L$, with common core $W$. Let $Z_i$ be the
+edges of $E_i$ inside $W$; there are at most $(r+1)^r$ possibilities, so $l$ indices share $Z_i=Z$. For $i\le l$ every edge
+of $D_i=E_i\setminus Z$ has an endpoint $x_d$ in the petal $X_i\setminus W$. The events $A_i$ = ``no $x_d$ lies in $S\cup T$''
+are independent, have probability $\ge q^r$, and $Z$ accepted together with $A_i$ implies $E_i$ accepted.
+\end{proof}
+
+\emph{Approximation.} Inputs are single-edge terms. At an OR gate, join and pluck until at most $m$ terms remain: the
+approximator can only grow, and the new false acceptances have measure $\le m e^{-lq^r}$. At an AND gate take pairwise
+unions, delete those that are not matchings (no perfect matching contains them) or have more than $r$ edges (each lies in a
+fraction $\le(n-r-1)!/n!$ of perfect matchings), and pluck. As usual, an error at the output is an error introduced at some
+gate. If the final approximator is empty, all $n!$ perfect matchings are errors: $t\,m^2(n-r-1)!/n!\ge1$. Otherwise it accepts
+a $\mu$-measure $\ge q^r$ of negative tests: $t\,m^2e^{-lq^r}\ge q^r-e^{-\varepsilon^2n/4}$.
+
+\emph{Parameters.} With $B=\log\log n+\log(1/q)$, $r=\lfloor\log n/(64B)\rfloor$, $l=\lceil4(r+1)\log n\cdot q^{-r}\rceil$, and
+$\varepsilon\ge n^{-1/65}$, one checks $m^2\le n^{r/4}$, and both alternatives give $t\ge n^{r/2}\ge\exp(\log^2n/(256B))$.
+\qed
+
+\begin{remark}
+The bound is asymptotic: for $\varepsilon=1/2$ the explicit form exceeds $n^4$ only for $n\approx2^{400}$.
+\end{remark}
+
+%======================================================================
+\section{Computer checks}\label{app:checks}
+%======================================================================
+
+The scripts in \texttt{tests/} test the statements on small cases; they are tests, not proofs.
+\begin{itemize}
+\item \Cref{prop:ES}: exhaustively for $n\le4$ ($65\,536$ graphs), all perfect matchings for $n=5,6$, random graphs for $n=9$.
+\item \Cref{lem:pluck} and the approximation step: $208$ configurations with exact measures ($n=5,6$), $120$ random circuits with
+$4800$ gates ($n=4$), independent re-run by the referee on all graphs with $n=4$.
+\item \Cref{thm:diff}: $4000$ random circuits, $80\,000$ integer evaluations, no discrepancy and no violation of the bounds.
+\item \Cref{prop:diffopt}: $k\le8$ in exact rationals; minimal degrees along the line by integer programming ($k\le3$).
+\item \Cref{thm:boolbarrier}: $n=2$ ($137$ gates, $\Delta=130$) and $n=3$ ($6133$ gates, $\Delta=195$), exact on all graphs.
+\item \Cref{prop:rigid}: $n=2,\dots,6$.
+\end{itemize}
+
+\section*{Acknowledgements}
+The author used generative AI tools in the preparation of this work, including for proofs and code, and takes full responsibility for its content.
+
+\begin{thebibliography}{99}
+\bibitem{A1} S.~Mohamed, Spanning trees are exponentially hard for tropical circuits with scalar gates, manuscript, 2026.
+\bibitem{Barez} S.~Barez, Exact polynomial-size ReLU networks for maximum-weight matching, Hexagon preprint
+hexagon:2611.01434v1, November 30, 2026.
+\bibitem{BHKLS} A.~Black, C.~Hertrich, S.~Kober, G.~Loho, M.~Stargalla, Two linear programs suffice for polynomial-time
+optimization, Hexagon preprint hexagon:2612.00451v1, December 4, 2026.
+\bibitem{CGRSS} B.~Cavalar, M.~Göös, A.~Riazanov, A.~Sofronova, D.~Sokolov, Monotone circuit complexity of matching,
+arXiv:2507.16105; Proc.\ STOC 2026.
+\bibitem{E} S.~Mohamed, Which subtrahends can compute the assignment problem?, manuscript, 2026.
+\bibitem{HS} C.~Hertrich, M.~Stargalla, Tropical circuits with scalar multiplication gates, arXiv:2607.11540v2, 2026.
+\bibitem{HY} P.~Hrube\v{s}, A.~Yehudayoff, Shadows of Newton polytopes, Proc.\ CCC 2021; ECCC TR20-189.
+\bibitem{JS20} S.~Jukna, H.~Seiwert, Sorting can exponentially speed up pure dynamic programming, Inform.\ Process.\ Lett.\ 2020;
+arXiv:2012.12838.
+\bibitem{JSS} S.~Jukna, H.~Seiwert, I.~Sergeev, Reciprocal inputs in arithmetic and tropical circuits, ECCC TR20-178, 2020.
+\bibitem{KKT} P.~Kolman, M.~Kore\v{c}ek, H.~R.~Tiwary, Virtual extended formulations from efficient optimization,
+arXiv:2612.21167v1, December 13, 2026.
+\bibitem{MPCB} G.~Montúfar, R.~Pascanu, K.~Cho, Y.~Bengio, On the number of linear regions of deep neural networks,
+NeurIPS 2014; arXiv:1402.1869.
+\bibitem{MVV} K.~Mulmuley, U.~Vazirani, V.~Vazirani, Matching is as easy as matrix inversion, Combinatorica 7 (1987), 105--113.
+\bibitem{Rao} A.~Rao, Monotone circuit lower bounds from spread matchings, ECCC TR26-129, 2026.
+\bibitem{Tel} M.~Telgarsky, Benefits of depth in neural networks, COLT 2016; arXiv:1602.04485.
+\bibitem{VSBR} L.~G.~Valiant, S.~Skyum, S.~Berkowitz, C.~Rackoff, Fast parallel computation of polynomials using few
+processors, SIAM J.\ Comput.\ 12 (1983), 641--644.
+\end{thebibliography}
+\end{document}
