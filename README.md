@@ -23,17 +23,7 @@ this problem, smallness has to be paid for with large numbers.
 
 ## Technical summary
 
-Recent preprints claim polynomial-size $(\max,+,-)$ circuits, equivalently ReLU networks, for the value
-$f_n(w)=\max_\pi\sum_i w_{i\pi(i)}$ of the assignment problem, whereas without subtraction exponential size is
-necessary. These constructions use large numbers. We ask how large the numbers have to be, measuring them by the
-*formal degree* $\Delta$ of the circuit, which bounds every gradient that occurs inside it.
-Our main result is a threshold: every exact $(\max,+,-)$ circuit for $f_n$ on $\mathbb{R}^{n\times n}$ of formal degree
-$\Delta<(3-\varepsilon)n$ has superpolynomial size, for every $\varepsilon=n^{-o(1)}$; for circuits that are only
-required to be exact on $0/1$ inputs the threshold is $2n$, and there it is tight.
-We also show where this method stops: monotone separators, piece counting and every argument that only looks at
-Boolean inputs cannot go beyond degree $3n$ (respectively $65n$). Along the way we prove that the degree needed to
-write a $(\max,+,-)$ circuit as a difference of two $(\max,+)$ circuits grows exponentially in the depth of
-nested negations, and that this is optimal. The conjecture that polynomial size forces superpolynomial degree remains open.
+Recent preprints claim polynomial-size $`(\max,+,-)`$ circuits, equivalently ReLU networks, for the value $`f_n(w)=\max_\pi\sum_i w_{i\pi(i)}`$ of the assignment problem, whereas without subtraction exponential size is necessary. These constructions use large numbers. We ask how large the numbers have to be, measuring them by the *formal degree* $`\Delta`$ of the circuit, which bounds every gradient that occurs inside it. Our main result is a threshold: every exact $`(\max,+,-)`$ circuit for $`f_n`$ on $`\mathbb{R}^{n\times n}`$ of formal degree $`\Delta<(3-\varepsilon)n`$ has superpolynomial size, for every $`\varepsilon=n^{-o(1)}`$; for circuits that are only required to be exact on $`0/1`$ inputs the threshold is $`2n`$, and there it is tight. We also show where this method stops: monotone separators, piece counting and every argument that only looks at Boolean inputs cannot go beyond degree $`3n`$ (respectively $`65n`$). Along the way we prove that the degree needed to write a $`(\max,+,-)`$ circuit as a difference of two $`(\max,+)`$ circuits grows exponentially in the depth of nested negations, and that this is optimal. The conjecture that polynomial size forces superpolynomial degree remains open.
 
 ## Contents
 
