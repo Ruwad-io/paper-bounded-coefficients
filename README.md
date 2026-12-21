@@ -48,11 +48,6 @@ cd code && bash run_all.sh
 
 File names cited in the paper are relative to `code/`.
 
-## Use of AI
-
-The author used generative AI tools in the preparation of this work, including for proofs
-and code, and takes full responsibility for its content.
-
 ## Cite
 
 ```bibtex
