@@ -2,6 +2,10 @@
 
 **Sameh Mohamed** — Ruwad, Paris, France — abonur@ruwad.io
 
+> **Superseded:** this paper is merged into *The price of subtraction for the assignment problem*
+> ([paper-price-of-subtraction](https://github.com/Ruwad-io/paper-price-of-subtraction),
+> doi:[10.5281/zenodo.25506431](https://doi.org/10.5281/zenodo.25506431)).
+
 Paper, computer checks. arXiv: *to be added*. DOI: [10.5281/zenodo.25435963](https://doi.org/10.5281/zenodo.25435963).
 
 ## In plain words
