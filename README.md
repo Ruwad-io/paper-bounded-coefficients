@@ -8,6 +8,12 @@
 
 Paper, computer checks. arXiv: *to be added*. DOI: [10.5281/zenodo.25435963](https://doi.org/10.5281/zenodo.25435963).
 
+<!-- figure -->
+![A four-by-four table of values with the best assignment in gold, above a scale of sizes marked 2n and 3n.](figure.png)
+
+*Four workers, four jobs, a value for each pair. In gold, the best assignment: total 33. Below, the size of numbers allowed: under 3n (red), exact circuits must be huge; on 0/1 inputs the threshold is 2n (blue), and it is tight.* Figure drawn for [ruwad.io/research](https://ruwad.io/research/).
+<!-- /figure -->
+
 ## In plain words
 
 Ten workers and ten jobs: give each worker one job so that the total value is the highest.
