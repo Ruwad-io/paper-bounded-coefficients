@@ -1,4 +1,4 @@
-# How much degree does subtraction need? Thresholds 2n and 3n for (max,+,-) circuits computing the assignment problem
+# How much degree does subtraction need for the assignment problem?
 
 **Sameh Mohamed** — Ruwad, Paris, France — abonur@ruwad.io
 
@@ -6,7 +6,7 @@
 > ([paper-price-of-subtraction](https://github.com/Ruwad-io/paper-price-of-subtraction),
 > doi:[10.5281/zenodo.25506431](https://doi.org/10.5281/zenodo.25506431)).
 
-Paper, computer checks. arXiv: *to be added*. DOI: [10.5281/zenodo.25435963](https://doi.org/10.5281/zenodo.25435963).
+Paper, computer checks. arXiv: *to be added*. DOI: [10.5281/zenodo.25544709](https://doi.org/10.5281/zenodo.25544709).
 
 <!-- figure -->
 ![A four-by-four table of values with the best assignment in gold, above a scale of sizes marked 2n and 3n.](figure.png)
@@ -63,10 +63,10 @@ File names cited in the paper are relative to `code/`.
 ```bibtex
 @misc{Mohamed2026BoundedCoefficients,
   author = {Sameh Mohamed},
-  title  = {How much degree does subtraction need? Thresholds 2n and 3n for (max,+,-) circuits computing the assignment problem},
+  title  = {How much degree does subtraction need for the assignment problem?},
   year   = {2026},
   note   = {arXiv: to be added},
-  doi    = {10.5281/zenodo.25435963},
+  doi    = {10.5281/zenodo.25544709},
   url    = {https://github.com/Ruwad-io/paper-bounded-coefficients}
 }
 ```
